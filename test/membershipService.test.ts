@@ -33,8 +33,15 @@ describe("membershipService", (): void => {
         expect(memberships[0].status).toBe("pending");
     });
 
-    it("should create a membership", async (): Promise<void> => {
+    it("should create a membership when club exists and no duplicate exists", async (): Promise<void> => {
         // Arrange
+        (firestoreRepository.getDocumentById as jest.Mock).mockResolvedValue({
+            id: "club1",
+            exists: true,
+        });
+        (firestoreRepository.getDocuments as jest.Mock).mockResolvedValue({
+            docs: [],
+        });
         (firestoreRepository.createDocument as jest.Mock).mockResolvedValue(
             "mem2"
         );
@@ -49,6 +56,51 @@ describe("membershipService", (): void => {
         // Assert
         expect(membership.id).toBe("mem2");
         expect(membership.clubId).toBe("club1");
+    });
+
+    it("should throw 409 when user already has a membership for the club", async (): Promise<void> => {
+        // Arrange
+        (firestoreRepository.getDocumentById as jest.Mock).mockResolvedValue({
+            id: "club1",
+            exists: true,
+        });
+        (firestoreRepository.getDocuments as jest.Mock).mockResolvedValue({
+            docs: [
+                {
+                    id: "mem1",
+                    data: (): object => ({
+                        clubId: "club1",
+                        userId: "user2",
+                        status: "pending",
+                    }),
+                },
+            ],
+        });
+
+        // Act & Assert
+        await expect(
+            membershipService.createMembership({
+                clubId: "club1",
+                userId: "user2",
+                status: "pending",
+            })
+        ).rejects.toThrow("User already has a membership for this club");
+    });
+
+    it("should throw 404 when creating a membership for a missing club", async (): Promise<void> => {
+        // Arrange
+        (firestoreRepository.getDocumentById as jest.Mock).mockResolvedValue(
+            null
+        );
+
+        // Act & Assert
+        await expect(
+            membershipService.createMembership({
+                clubId: "missing",
+                userId: "user2",
+                status: "pending",
+            })
+        ).rejects.toThrow("Club not found");
     });
 
     it("should return null when updating a missing membership", async (): Promise<void> => {

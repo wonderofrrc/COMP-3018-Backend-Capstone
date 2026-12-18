@@ -36,8 +36,12 @@ describe("eventService", (): void => {
         expect(events[0].title).toBe("Chess Tournament");
     });
 
-    it("should create an event", async (): Promise<void> => {
+    it("should create an event when the club exists", async (): Promise<void> => {
         // Arrange
+        (firestoreRepository.getDocumentById as jest.Mock).mockResolvedValue({
+            id: "club1",
+            exists: true,
+        });
         (firestoreRepository.createDocument as jest.Mock).mockResolvedValue(
             "event2"
         );
@@ -56,6 +60,26 @@ describe("eventService", (): void => {
         // Assert
         expect(event.id).toBe("event2");
         expect(event.title).toBe("Coding Workshop");
+    });
+
+    it("should throw 404 when creating an event for a missing club", async (): Promise<void> => {
+        // Arrange
+        (firestoreRepository.getDocumentById as jest.Mock).mockResolvedValue(
+            null
+        );
+
+        // Act & Assert
+        await expect(
+            eventService.createEvent({
+                clubId: "missing",
+                title: "Coding Workshop",
+                description: "Intro to TypeScript",
+                date: new Date("2027-07-01T14:00:00.000Z"),
+                location: "Lab 105",
+                capacity: 30,
+                status: "scheduled",
+            })
+        ).rejects.toThrow("Club not found");
     });
 
     it("should return null when updating a missing event", async (): Promise<void> => {

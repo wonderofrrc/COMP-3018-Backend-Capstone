@@ -12,8 +12,11 @@ import {
     getDocuments,
     updateDocument,
 } from "../repositories/firestoreRepository";
+import { AppError } from "../errors/errors";
+import { HTTP_STATUS } from "../../../constants/httpConstants";
 
 const COLLECTION: string = "events";
+const CLUBS_COLLECTION: string = "clubs";
 
 export interface CreateEventInput {
     clubId: string;
@@ -81,13 +84,26 @@ export const getEventById = async (id: string): Promise<ClubEvent | null> => {
 };
 
 /**
- * Creates a new event in Firestore.
+ * Creates a new event in Firestore after checking that the club exists.
  * @param eventData - New event fields
  * @returns The created ClubEvent object
+ * @throws AppError if the referenced club does not exist
  */
 export const createEvent = async (
     eventData: CreateEventInput
 ): Promise<ClubEvent> => {
+    const club: DocumentSnapshot | null = await getDocumentById(
+        CLUBS_COLLECTION,
+        eventData.clubId
+    );
+    if (!club) {
+        throw new AppError(
+            "Club not found",
+            "CLUB_NOT_FOUND",
+            HTTP_STATUS.NOT_FOUND
+        );
+    }
+
     const now: Date = new Date();
     const newEvent: Omit<ClubEvent, "id"> = {
         ...eventData,
