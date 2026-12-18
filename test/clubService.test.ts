@@ -82,4 +82,35 @@ describe("clubService", (): void => {
         // Assert
         expect(deleted).toBe(true);
     });
+
+    it("should return a club by id when found", async (): Promise<void> => {
+        // Arrange
+        (firestoreRepository.getDocumentById as jest.Mock).mockResolvedValue({
+            id: "club1",
+            data: (): object => ({
+                name: "Chess Club",
+                description: "Weekly chess games",
+                category: "social",
+            }),
+        });
+
+        // Act
+        const club: Club | null = await clubService.getClubById("club1");
+
+        // Assert
+        expect(club?.id).toBe("club1");
+    });
+
+    it("should return false when deleting a missing club", async (): Promise<void> => {
+        // Arrange
+        (firestoreRepository.getDocumentById as jest.Mock).mockResolvedValue(
+            null
+        );
+
+        // Act
+        const deleted: boolean = await clubService.deleteClub("missing");
+
+        // Assert
+        expect(deleted).toBe(false);
+    });
 });

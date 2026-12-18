@@ -90,4 +90,41 @@ describe("eventService", (): void => {
         // Assert
         expect(deleted).toBe(true);
     });
+
+    it("should return an event by id when found", async (): Promise<void> => {
+        // Arrange
+        (firestoreRepository.getDocumentById as jest.Mock).mockResolvedValue({
+            id: "event1",
+            data: (): object => ({
+                clubId: "club1",
+                title: "Chess Tournament",
+                description: "Open campus chess tournament",
+                date: new Date("2027-06-15T18:00:00.000Z"),
+                location: "Student Hall",
+                capacity: 50,
+                status: "scheduled",
+            }),
+        });
+
+        // Act
+        const event: ClubEvent | null = await eventService.getEventById(
+            "event1"
+        );
+
+        // Assert
+        expect(event?.id).toBe("event1");
+    });
+
+    it("should return false when deleting a missing event", async (): Promise<void> => {
+        // Arrange
+        (firestoreRepository.getDocumentById as jest.Mock).mockResolvedValue(
+            null
+        );
+
+        // Act
+        const deleted: boolean = await eventService.deleteEvent("missing");
+
+        // Assert
+        expect(deleted).toBe(false);
+    });
 });
