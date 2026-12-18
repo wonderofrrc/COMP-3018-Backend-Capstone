@@ -66,6 +66,15 @@ import Joi from "joi";
 const validStatuses: string[] = ["scheduled", "cancelled", "completed"];
 
 export const eventSchemas = {
+    list: {
+        query: Joi.object({
+            clubId: Joi.string(),
+            status: Joi.string().valid(...validStatuses),
+            sortBy: Joi.string().valid("title", "date", "capacity"),
+            order: Joi.string().valid("asc", "desc"),
+        }),
+    },
+
     create: {
         body: Joi.object({
             clubId: Joi.string().required(),

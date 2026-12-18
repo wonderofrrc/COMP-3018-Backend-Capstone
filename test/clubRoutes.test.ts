@@ -178,4 +178,18 @@ describe("Club API routes", (): void => {
         expect(response.status).toBe(200);
         expect(response.body.message).toBe("Club deleted");
     });
+
+    it("should return 400 for an invalid query filter on GET /api/v1/clubs", async (): Promise<void> => {
+        // Arrange
+        mockToken("student");
+
+        // Act
+        const response: Response = await request(app)
+            .get("/api/v1/clubs?category=invalid")
+            .set("Authorization", "Bearer valid-token");
+
+        // Assert
+        expect(response.status).toBe(400);
+        expect(response.body.error.code).toBe("VALIDATION_ERROR");
+    });
 });

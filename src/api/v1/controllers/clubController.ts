@@ -7,18 +7,23 @@ import { AppError } from "../errors/errors";
 
 /**
  * Handles GET /api/v1/clubs.
- * @param _req - Express request object
+ * @param req - Express request object
  * @param res - Express response object
  * @param next - Express next function
  * @returns Promise resolving to void
  */
 export const getAllClubs = async (
-    _req: Request,
+    req: Request,
     res: Response,
     next: NextFunction
 ): Promise<void> => {
     try {
-        const clubs: Club[] = await clubService.getAllClubs();
+        const options: clubService.ClubQueryOptions = {
+            category: req.query.category as string | undefined,
+            sortBy: req.query.sortBy as "name" | "category" | undefined,
+            order: req.query.order as "asc" | "desc" | undefined,
+        };
+        const clubs: Club[] = await clubService.getAllClubs(options);
         res.status(HTTP_STATUS.OK).json(
             successResponse(clubs, "Clubs retrieved")
         );

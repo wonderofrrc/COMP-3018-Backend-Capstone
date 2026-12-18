@@ -45,16 +45,38 @@ const mapMembership = (id: string, data: DocumentData): Membership => {
     };
 };
 
+export interface MembershipQueryOptions {
+    clubId?: string;
+    status?: string;
+}
+
 /**
- * Retrieves all memberships from Firestore.
+ * Retrieves all memberships from Firestore with optional filtering.
+ * @param options - Optional filter parameters
  * @returns Array of Membership objects
  */
-export const getAllMemberships = async (): Promise<Membership[]> => {
+export const getAllMemberships = async (
+    options?: MembershipQueryOptions
+): Promise<Membership[]> => {
     const snapshot: QuerySnapshot = await getDocuments(COLLECTION);
-    return snapshot.docs.map(
+    let memberships: Membership[] = snapshot.docs.map(
         (doc: QueryDocumentSnapshot): Membership =>
             mapMembership(doc.id, doc.data())
     );
+
+    if (options?.clubId) {
+        memberships = memberships.filter(
+            (m: Membership): boolean => m.clubId === options.clubId
+        );
+    }
+
+    if (options?.status) {
+        memberships = memberships.filter(
+            (m: Membership): boolean => m.status === options.status
+        );
+    }
+
+    return memberships;
 };
 
 /**
