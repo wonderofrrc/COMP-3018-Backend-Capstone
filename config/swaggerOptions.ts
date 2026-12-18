@@ -7,7 +7,7 @@ const swaggerOptions: swaggerJsdoc.Options = {
             title: "Campus Clubs API Documentation",
             version: "1.0.0",
             description:
-                "REST API for managing campus clubs, club events, and student memberships.",
+                "REST API for managing campus clubs, club events, student memberships, and Firebase Auth roles.",
         },
         servers: [
             {
@@ -15,6 +15,20 @@ const swaggerOptions: swaggerJsdoc.Options = {
                     process.env.SWAGGER_SERVER_URL ||
                     "http://localhost:3000/api/v1",
                 description: "API server",
+            },
+        ],
+        components: {
+            securitySchemes: {
+                bearerAuth: {
+                    type: "http",
+                    scheme: "bearer",
+                    bearerFormat: "JWT",
+                },
+            },
+        },
+        security: [
+            {
+                bearerAuth: [],
             },
         ],
     },

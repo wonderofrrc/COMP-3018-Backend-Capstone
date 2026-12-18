@@ -13,10 +13,31 @@ const router: Router = express.Router();
  * /memberships:
  *   get:
  *     summary: Get all memberships
+ *     description: Returns memberships with optional filtering. Requires organizer or admin role.
  *     tags: [Memberships]
+ *     parameters:
+ *       - name: clubId
+ *         in: query
+ *         required: false
+ *         schema:
+ *           type: string
+ *       - name: status
+ *         in: query
+ *         required: false
+ *         schema:
+ *           type: string
+ *           enum: [pending, active, rejected]
  *     responses:
  *       '200':
  *         description: List of memberships
+ *       '400':
+ *         description: Invalid query parameter
+ *       '401':
+ *         description: Unauthorized
+ *       '403':
+ *         description: Forbidden
+ *       '429':
+ *         description: Rate limit exceeded
  */
 router.get(
     "/",
@@ -31,6 +52,7 @@ router.get(
  * /memberships:
  *   post:
  *     summary: Create a membership request
+ *     description: Creates a club membership request. Requires student, organizer, or admin role. Subject to write rate limit.
  *     tags: [Memberships]
  *     requestBody:
  *       required: true
@@ -43,6 +65,16 @@ router.get(
  *         description: Membership created
  *       '400':
  *         description: Validation error
+ *       '401':
+ *         description: Unauthorized
+ *       '403':
+ *         description: Forbidden
+ *       '404':
+ *         description: Club not found
+ *       '409':
+ *         description: Duplicate membership
+ *       '429':
+ *         description: Rate limit exceeded
  */
 router.post(
     "/",
@@ -58,6 +90,7 @@ router.post(
  * /memberships/{id}:
  *   get:
  *     summary: Get a membership by ID
+ *     description: Returns a single membership. Requires organizer or admin role.
  *     tags: [Memberships]
  *     parameters:
  *       - name: id
@@ -68,8 +101,14 @@ router.post(
  *     responses:
  *       '200':
  *         description: Membership retrieved
+ *       '401':
+ *         description: Unauthorized
+ *       '403':
+ *         description: Forbidden
  *       '404':
  *         description: Membership not found
+ *       '429':
+ *         description: Rate limit exceeded
  */
 router.get(
     "/:id",
@@ -84,6 +123,7 @@ router.get(
  * /memberships/{id}:
  *   put:
  *     summary: Update a membership status
+ *     description: Approves or rejects a membership request. Requires organizer or admin role. Subject to write rate limit.
  *     tags: [Memberships]
  *     parameters:
  *       - name: id
@@ -107,8 +147,14 @@ router.get(
  *         description: Membership updated
  *       '400':
  *         description: Validation error
+ *       '401':
+ *         description: Unauthorized
+ *       '403':
+ *         description: Forbidden
  *       '404':
  *         description: Membership not found
+ *       '429':
+ *         description: Rate limit exceeded
  */
 router.put(
     "/:id",
@@ -124,6 +170,7 @@ router.put(
  * /memberships/{id}:
  *   delete:
  *     summary: Delete a membership
+ *     description: Deletes a membership by ID. Requires admin role. Subject to write rate limit.
  *     tags: [Memberships]
  *     parameters:
  *       - name: id
@@ -134,8 +181,14 @@ router.put(
  *     responses:
  *       '200':
  *         description: Membership deleted
+ *       '401':
+ *         description: Unauthorized
+ *       '403':
+ *         description: Forbidden
  *       '404':
  *         description: Membership not found
+ *       '429':
+ *         description: Rate limit exceeded
  */
 router.delete(
     "/:id",

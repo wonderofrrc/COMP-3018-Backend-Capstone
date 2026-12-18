@@ -16,9 +16,12 @@ interface HealthCheckResponse {
  *   get:
  *     summary: Health check
  *     tags: [Health]
+ *     security: []
  *     responses:
  *       '200':
  *         description: Server is healthy
+ *       '429':
+ *         description: Rate limit exceeded
  */
 healthRouter.get("/health", (_req: Request, res: Response): void => {
     const healthData: HealthCheckResponse = {
