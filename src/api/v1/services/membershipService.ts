@@ -12,8 +12,11 @@ import {
     getDocuments,
     updateDocument,
 } from "../repositories/firestoreRepository";
+import { AppError } from "../errors/errors";
+import { HTTP_STATUS } from "../../../constants/httpConstants";
 
 const COLLECTION: string = "memberships";
+const CLUBS_COLLECTION: string = "clubs";
 
 export interface CreateMembershipInput {
     clubId: string;
@@ -70,13 +73,40 @@ export const getMembershipById = async (
 };
 
 /**
- * Creates a new membership request in Firestore.
+ * Creates a new membership request after checking that the club exists and no duplicate exists.
  * @param membershipData - New membership fields
  * @returns The created Membership object
+ * @throws AppError if the club does not exist or the user already has a membership
  */
 export const createMembership = async (
     membershipData: CreateMembershipInput
 ): Promise<Membership> => {
+    const club: DocumentSnapshot | null = await getDocumentById(
+        CLUBS_COLLECTION,
+        membershipData.clubId
+    );
+    if (!club) {
+        throw new AppError(
+            "Club not found",
+            "CLUB_NOT_FOUND",
+            HTTP_STATUS.NOT_FOUND
+        );
+    }
+
+    const existingMemberships: Membership[] = await getAllMemberships();
+    const duplicate: Membership | undefined = existingMemberships.find(
+        (m: Membership): boolean =>
+            m.clubId === membershipData.clubId &&
+            m.userId === membershipData.userId
+    );
+    if (duplicate) {
+        throw new AppError(
+            "User already has a membership for this club",
+            "DUPLICATE_MEMBERSHIP",
+            HTTP_STATUS.CONFLICT
+        );
+    }
+
     const now: Date = new Date();
     const newMembership: Omit<Membership, "id"> = {
         ...membershipData,
