@@ -12,6 +12,7 @@ import errorHandler from "./api/v1/middleware/errorHandler";
 import healthRouter from "./api/v1/routes/healthRoutes";
 import clubRouter from "./api/v1/routes/clubRoutes";
 import eventRouter from "./api/v1/routes/eventRoutes";
+import membershipRouter from "./api/v1/routes/membershipRoutes";
 
 const app: Express = express();
 
@@ -26,6 +27,7 @@ app.use(express.json());
 app.use("/api/v1", healthRouter);
 app.use("/api/v1/clubs", clubRouter);
 app.use("/api/v1/events", eventRouter);
+app.use("/api/v1/memberships", membershipRouter);
 app.use(errorHandler);
 
 export default app;
