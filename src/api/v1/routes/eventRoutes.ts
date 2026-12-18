@@ -1,4 +1,6 @@
 import express, { Router } from "express";
+import authenticate from "../middleware/authenticate";
+import isAuthorized from "../middleware/authorize";
 import { validateRequest } from "../middleware/validateRequest";
 import { eventSchemas } from "../validation/eventValidation";
 import * as eventController from "../controllers/eventController";
@@ -15,7 +17,12 @@ const router: Router = express.Router();
  *       '200':
  *         description: List of events
  */
-router.get("/", eventController.getAllEvents);
+router.get(
+    "/",
+    authenticate,
+    isAuthorized({ hasRole: ["student", "organizer", "admin"] }),
+    eventController.getAllEvents
+);
 
 /**
  * @openapi
@@ -35,7 +42,13 @@ router.get("/", eventController.getAllEvents);
  *       '400':
  *         description: Validation error
  */
-router.post("/", validateRequest(eventSchemas.create), eventController.createEvent);
+router.post(
+    "/",
+    authenticate,
+    isAuthorized({ hasRole: ["organizer", "admin"] }),
+    validateRequest(eventSchemas.create),
+    eventController.createEvent
+);
 
 /**
  * @openapi
@@ -55,7 +68,13 @@ router.post("/", validateRequest(eventSchemas.create), eventController.createEve
  *       '404':
  *         description: Event not found
  */
-router.get("/:id", validateRequest(eventSchemas.getById), eventController.getEventById);
+router.get(
+    "/:id",
+    authenticate,
+    isAuthorized({ hasRole: ["student", "organizer", "admin"] }),
+    validateRequest(eventSchemas.getById),
+    eventController.getEventById
+);
 
 /**
  * @openapi
@@ -83,7 +102,13 @@ router.get("/:id", validateRequest(eventSchemas.getById), eventController.getEve
  *       '404':
  *         description: Event not found
  */
-router.put("/:id", validateRequest(eventSchemas.update), eventController.updateEvent);
+router.put(
+    "/:id",
+    authenticate,
+    isAuthorized({ hasRole: ["organizer", "admin"] }),
+    validateRequest(eventSchemas.update),
+    eventController.updateEvent
+);
 
 /**
  * @openapi
@@ -103,6 +128,12 @@ router.put("/:id", validateRequest(eventSchemas.update), eventController.updateE
  *       '404':
  *         description: Event not found
  */
-router.delete("/:id", validateRequest(eventSchemas.delete), eventController.deleteEvent);
+router.delete(
+    "/:id",
+    authenticate,
+    isAuthorized({ hasRole: ["organizer", "admin"] }),
+    validateRequest(eventSchemas.delete),
+    eventController.deleteEvent
+);
 
 export default router;

@@ -1,9 +1,17 @@
 import request, { Response } from "supertest";
 import app from "../src/app";
+import { auth } from "../config/firebaseConfig";
 import * as membershipService from "../src/api/v1/services/membershipService";
 import { Membership } from "../src/api/v1/models/membershipModel";
 
 jest.mock("../src/api/v1/services/membershipService");
+
+const mockToken = (role: string): void => {
+    (auth.verifyIdToken as jest.Mock).mockResolvedValueOnce({
+        uid: "test-user",
+        role,
+    });
+};
 
 const sampleMembership: Membership = {
     id: "mem1",
@@ -17,14 +25,15 @@ const sampleMembership: Membership = {
 describe("Membership API routes", (): void => {
     it("should return all memberships on GET /api/v1/memberships", async (): Promise<void> => {
         // Arrange
+        mockToken("organizer");
         (membershipService.getAllMemberships as jest.Mock).mockResolvedValue([
             sampleMembership,
         ]);
 
         // Act
-        const response: Response = await request(app).get(
-            "/api/v1/memberships"
-        );
+        const response: Response = await request(app)
+            .get("/api/v1/memberships")
+            .set("Authorization", "Bearer valid-token");
 
         // Assert
         expect(response.status).toBe(200);
@@ -34,6 +43,7 @@ describe("Membership API routes", (): void => {
 
     it("should create a membership on POST /api/v1/memberships", async (): Promise<void> => {
         // Arrange
+        mockToken("student");
         (membershipService.createMembership as jest.Mock).mockResolvedValue(
             sampleMembership
         );
@@ -41,6 +51,7 @@ describe("Membership API routes", (): void => {
         // Act
         const response: Response = await request(app)
             .post("/api/v1/memberships")
+            .set("Authorization", "Bearer valid-token")
             .send({
                 clubId: "club1",
                 userId: "user1",
@@ -53,10 +64,12 @@ describe("Membership API routes", (): void => {
 
     it("should return 400 when membership payload is invalid", async (): Promise<void> => {
         // Arrange
+        mockToken("student");
 
         // Act
         const response: Response = await request(app)
             .post("/api/v1/memberships")
+            .set("Authorization", "Bearer valid-token")
             .send({});
 
         // Assert
@@ -66,14 +79,15 @@ describe("Membership API routes", (): void => {
 
     it("should return a single membership on GET /api/v1/memberships/:id", async (): Promise<void> => {
         // Arrange
+        mockToken("organizer");
         (membershipService.getMembershipById as jest.Mock).mockResolvedValue(
             sampleMembership
         );
 
         // Act
-        const response: Response = await request(app).get(
-            "/api/v1/memberships/mem1"
-        );
+        const response: Response = await request(app)
+            .get("/api/v1/memberships/mem1")
+            .set("Authorization", "Bearer valid-token");
 
         // Assert
         expect(response.status).toBe(200);
@@ -82,14 +96,15 @@ describe("Membership API routes", (): void => {
 
     it("should return 404 when membership is not found", async (): Promise<void> => {
         // Arrange
+        mockToken("organizer");
         (membershipService.getMembershipById as jest.Mock).mockResolvedValue(
             null
         );
 
         // Act
-        const response: Response = await request(app).get(
-            "/api/v1/memberships/missing"
-        );
+        const response: Response = await request(app)
+            .get("/api/v1/memberships/missing")
+            .set("Authorization", "Bearer valid-token");
 
         // Assert
         expect(response.status).toBe(404);
@@ -98,6 +113,7 @@ describe("Membership API routes", (): void => {
 
     it("should update a membership on PUT /api/v1/memberships/:id", async (): Promise<void> => {
         // Arrange
+        mockToken("organizer");
         (membershipService.updateMembership as jest.Mock).mockResolvedValue({
             ...sampleMembership,
             status: "active",
@@ -106,6 +122,7 @@ describe("Membership API routes", (): void => {
         // Act
         const response: Response = await request(app)
             .put("/api/v1/memberships/mem1")
+            .set("Authorization", "Bearer valid-token")
             .send({ status: "active" });
 
         // Assert
@@ -115,14 +132,15 @@ describe("Membership API routes", (): void => {
 
     it("should delete a membership on DELETE /api/v1/memberships/:id", async (): Promise<void> => {
         // Arrange
+        mockToken("admin");
         (membershipService.deleteMembership as jest.Mock).mockResolvedValue(
             true
         );
 
         // Act
-        const response: Response = await request(app).delete(
-            "/api/v1/memberships/mem1"
-        );
+        const response: Response = await request(app)
+            .delete("/api/v1/memberships/mem1")
+            .set("Authorization", "Bearer valid-token");
 
         // Assert
         expect(response.status).toBe(200);

@@ -1,4 +1,6 @@
 import express, { Router } from "express";
+import authenticate from "../middleware/authenticate";
+import isAuthorized from "../middleware/authorize";
 import { validateRequest } from "../middleware/validateRequest";
 import { membershipSchemas } from "../validation/membershipValidation";
 import * as membershipController from "../controllers/membershipController";
@@ -15,7 +17,12 @@ const router: Router = express.Router();
  *       '200':
  *         description: List of memberships
  */
-router.get("/", membershipController.getAllMemberships);
+router.get(
+    "/",
+    authenticate,
+    isAuthorized({ hasRole: ["organizer", "admin"] }),
+    membershipController.getAllMemberships
+);
 
 /**
  * @openapi
@@ -37,6 +44,8 @@ router.get("/", membershipController.getAllMemberships);
  */
 router.post(
     "/",
+    authenticate,
+    isAuthorized({ hasRole: ["student", "organizer", "admin"] }),
     validateRequest(membershipSchemas.create),
     membershipController.createMembership
 );
@@ -61,6 +70,8 @@ router.post(
  */
 router.get(
     "/:id",
+    authenticate,
+    isAuthorized({ hasRole: ["organizer", "admin"] }),
     validateRequest(membershipSchemas.getById),
     membershipController.getMembershipById
 );
@@ -98,6 +109,8 @@ router.get(
  */
 router.put(
     "/:id",
+    authenticate,
+    isAuthorized({ hasRole: ["organizer", "admin"] }),
     validateRequest(membershipSchemas.update),
     membershipController.updateMembership
 );
@@ -122,6 +135,8 @@ router.put(
  */
 router.delete(
     "/:id",
+    authenticate,
+    isAuthorized({ hasRole: ["admin"] }),
     validateRequest(membershipSchemas.delete),
     membershipController.deleteMembership
 );

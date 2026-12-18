@@ -1,9 +1,17 @@
 import request, { Response } from "supertest";
 import app from "../src/app";
+import { auth } from "../config/firebaseConfig";
 import * as clubService from "../src/api/v1/services/clubService";
 import { Club } from "../src/api/v1/models/clubModel";
 
 jest.mock("../src/api/v1/services/clubService");
+
+const mockToken = (role: string): void => {
+    (auth.verifyIdToken as jest.Mock).mockResolvedValueOnce({
+        uid: "test-user",
+        role,
+    });
+};
 
 const sampleClub: Club = {
     id: "club1",
@@ -16,12 +24,40 @@ const sampleClub: Club = {
 };
 
 describe("Club API routes", (): void => {
-    it("should return all clubs on GET /api/v1/clubs", async (): Promise<void> => {
+    it("should return 401 without an authorization token", async (): Promise<void> => {
         // Arrange
-        (clubService.getAllClubs as jest.Mock).mockResolvedValue([sampleClub]);
 
         // Act
         const response: Response = await request(app).get("/api/v1/clubs");
+
+        // Assert
+        expect(response.status).toBe(401);
+        expect(response.body.error.code).toBe("TOKEN_NOT_FOUND");
+    });
+
+    it("should return 403 when a student tries to delete a club", async (): Promise<void> => {
+        // Arrange
+        mockToken("student");
+
+        // Act
+        const response: Response = await request(app)
+            .delete("/api/v1/clubs/club1")
+            .set("Authorization", "Bearer student-token");
+
+        // Assert
+        expect(response.status).toBe(403);
+        expect(response.body.error.code).toBe("INSUFFICIENT_ROLE");
+    });
+
+    it("should return all clubs on GET /api/v1/clubs", async (): Promise<void> => {
+        // Arrange
+        mockToken("student");
+        (clubService.getAllClubs as jest.Mock).mockResolvedValue([sampleClub]);
+
+        // Act
+        const response: Response = await request(app)
+            .get("/api/v1/clubs")
+            .set("Authorization", "Bearer valid-token");
 
         // Assert
         expect(response.status).toBe(200);
@@ -31,11 +67,13 @@ describe("Club API routes", (): void => {
 
     it("should create a club on POST /api/v1/clubs", async (): Promise<void> => {
         // Arrange
+        mockToken("organizer");
         (clubService.createClub as jest.Mock).mockResolvedValue(sampleClub);
 
         // Act
         const response: Response = await request(app)
             .post("/api/v1/clubs")
+            .set("Authorization", "Bearer valid-token")
             .send({
                 name: "Chess Club",
                 description: "Weekly chess matches",
@@ -49,10 +87,12 @@ describe("Club API routes", (): void => {
 
     it("should return 400 when club payload is invalid", async (): Promise<void> => {
         // Arrange
+        mockToken("organizer");
 
         // Act
         const response: Response = await request(app)
             .post("/api/v1/clubs")
+            .set("Authorization", "Bearer valid-token")
             .send({ name: "Hi" });
 
         // Assert
@@ -62,10 +102,13 @@ describe("Club API routes", (): void => {
 
     it("should return a single club on GET /api/v1/clubs/:id", async (): Promise<void> => {
         // Arrange
+        mockToken("student");
         (clubService.getClubById as jest.Mock).mockResolvedValue(sampleClub);
 
         // Act
-        const response: Response = await request(app).get("/api/v1/clubs/club1");
+        const response: Response = await request(app)
+            .get("/api/v1/clubs/club1")
+            .set("Authorization", "Bearer valid-token");
 
         // Assert
         expect(response.status).toBe(200);
@@ -74,12 +117,13 @@ describe("Club API routes", (): void => {
 
     it("should return 404 when club is not found", async (): Promise<void> => {
         // Arrange
+        mockToken("student");
         (clubService.getClubById as jest.Mock).mockResolvedValue(null);
 
         // Act
-        const response: Response = await request(app).get(
-            "/api/v1/clubs/missing"
-        );
+        const response: Response = await request(app)
+            .get("/api/v1/clubs/missing")
+            .set("Authorization", "Bearer valid-token");
 
         // Assert
         expect(response.status).toBe(404);
@@ -88,6 +132,7 @@ describe("Club API routes", (): void => {
 
     it("should update a club on PUT /api/v1/clubs/:id", async (): Promise<void> => {
         // Arrange
+        mockToken("organizer");
         (clubService.updateClub as jest.Mock).mockResolvedValue({
             ...sampleClub,
             name: "Updated Chess Club",
@@ -96,6 +141,7 @@ describe("Club API routes", (): void => {
         // Act
         const response: Response = await request(app)
             .put("/api/v1/clubs/club1")
+            .set("Authorization", "Bearer valid-token")
             .send({ name: "Updated Chess Club" });
 
         // Assert
@@ -105,11 +151,13 @@ describe("Club API routes", (): void => {
 
     it("should return 404 when updating a missing club", async (): Promise<void> => {
         // Arrange
+        mockToken("organizer");
         (clubService.updateClub as jest.Mock).mockResolvedValue(null);
 
         // Act
         const response: Response = await request(app)
             .put("/api/v1/clubs/missing")
+            .set("Authorization", "Bearer valid-token")
             .send({ name: "Updated Chess Club" });
 
         // Assert
@@ -118,12 +166,13 @@ describe("Club API routes", (): void => {
 
     it("should delete a club on DELETE /api/v1/clubs/:id", async (): Promise<void> => {
         // Arrange
+        mockToken("admin");
         (clubService.deleteClub as jest.Mock).mockResolvedValue(true);
 
         // Act
-        const response: Response = await request(app).delete(
-            "/api/v1/clubs/club1"
-        );
+        const response: Response = await request(app)
+            .delete("/api/v1/clubs/club1")
+            .set("Authorization", "Bearer valid-token");
 
         // Assert
         expect(response.status).toBe(200);
