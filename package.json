@@ -23,11 +23,13 @@
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "firebase-admin": "^14.7.0",
+    "joi": "^18.3.2",
     "morgan": "^1.12.1"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
+    "@types/joi": "^17.2.2",
     "@types/morgan": "^1.9.10",
     "@types/node": "^26.6.12",
     "@types/supertest": "^7.2.1",
