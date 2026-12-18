@@ -66,6 +66,20 @@ describe("Event API routes", (): void => {
         expect(response.body.error.code).toBe("VALIDATION_ERROR");
     });
 
+    it("should return a single event on GET /api/v1/events/:id", async (): Promise<void> => {
+        // Arrange
+        (eventService.getEventById as jest.Mock).mockResolvedValue(sampleEvent);
+
+        // Act
+        const response: Response = await request(app).get(
+            "/api/v1/events/event1"
+        );
+
+        // Assert
+        expect(response.status).toBe(200);
+        expect(response.body.data.id).toBe("event1");
+    });
+
     it("should return 404 when event is not found", async (): Promise<void> => {
         // Arrange
         (eventService.getEventById as jest.Mock).mockResolvedValue(null);

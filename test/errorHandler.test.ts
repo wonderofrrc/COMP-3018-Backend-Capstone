@@ -5,6 +5,7 @@ import {
     AuthorizationError,
 } from "../src/api/v1/errors/errors";
 import { HTTP_STATUS } from "../src/constants/httpConstants";
+import { getErrorMessage, getErrorCode } from "../src/api/v1/utils/errorUtils";
 
 describe("errorHandler middleware", (): void => {
     let mockRequest: Partial<Request>;
@@ -127,5 +128,30 @@ describe("errorHandler middleware", (): void => {
             },
             timestamp: expect.any(String),
         });
+    });
+});
+
+describe("errorUtils", (): void => {
+    it("should extract message from Error and non-Error values", (): void => {
+        // Arrange
+        const err: Error = new Error("Something broke");
+
+        // Act & Assert
+        expect(getErrorMessage(err)).toBe("Something broke");
+        expect(getErrorMessage("plain string")).toBe("plain string");
+    });
+
+    it("should extract code from Error and return default when missing", (): void => {
+        // Arrange
+        const withCode: AuthenticationError = new AuthenticationError(
+            "Denied",
+            "TOKEN_INVALID"
+        );
+        const plainError: Error = new Error("No code");
+
+        // Act & Assert
+        expect(getErrorCode(withCode)).toBe("TOKEN_INVALID");
+        expect(getErrorCode(plainError)).toBe("UNKNOWN_ERROR");
+        expect(getErrorCode("other")).toBe("UNKNOWN_ERROR");
     });
 });

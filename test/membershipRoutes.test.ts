@@ -64,6 +64,22 @@ describe("Membership API routes", (): void => {
         expect(response.body.error.code).toBe("VALIDATION_ERROR");
     });
 
+    it("should return a single membership on GET /api/v1/memberships/:id", async (): Promise<void> => {
+        // Arrange
+        (membershipService.getMembershipById as jest.Mock).mockResolvedValue(
+            sampleMembership
+        );
+
+        // Act
+        const response: Response = await request(app).get(
+            "/api/v1/memberships/mem1"
+        );
+
+        // Assert
+        expect(response.status).toBe(200);
+        expect(response.body.data.id).toBe("mem1");
+    });
+
     it("should return 404 when membership is not found", async (): Promise<void> => {
         // Arrange
         (membershipService.getMembershipById as jest.Mock).mockResolvedValue(

@@ -60,6 +60,18 @@ describe("Club API routes", (): void => {
         expect(response.body.error.code).toBe("VALIDATION_ERROR");
     });
 
+    it("should return a single club on GET /api/v1/clubs/:id", async (): Promise<void> => {
+        // Arrange
+        (clubService.getClubById as jest.Mock).mockResolvedValue(sampleClub);
+
+        // Act
+        const response: Response = await request(app).get("/api/v1/clubs/club1");
+
+        // Assert
+        expect(response.status).toBe(200);
+        expect(response.body.data.id).toBe("club1");
+    });
+
     it("should return 404 when club is not found", async (): Promise<void> => {
         // Arrange
         (clubService.getClubById as jest.Mock).mockResolvedValue(null);
@@ -89,6 +101,19 @@ describe("Club API routes", (): void => {
         // Assert
         expect(response.status).toBe(200);
         expect(response.body.data.name).toBe("Updated Chess Club");
+    });
+
+    it("should return 404 when updating a missing club", async (): Promise<void> => {
+        // Arrange
+        (clubService.updateClub as jest.Mock).mockResolvedValue(null);
+
+        // Act
+        const response: Response = await request(app)
+            .put("/api/v1/clubs/missing")
+            .send({ name: "Updated Chess Club" });
+
+        // Assert
+        expect(response.status).toBe(404);
     });
 
     it("should delete a club on DELETE /api/v1/clubs/:id", async (): Promise<void> => {
