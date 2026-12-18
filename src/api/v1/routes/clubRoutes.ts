@@ -1,4 +1,6 @@
 import express, { Router } from "express";
+import authenticate from "../middleware/authenticate";
+import isAuthorized from "../middleware/authorize";
 import { validateRequest } from "../middleware/validateRequest";
 import { clubSchemas } from "../validation/clubValidation";
 import * as clubController from "../controllers/clubController";
@@ -15,7 +17,12 @@ const router: Router = express.Router();
  *       '200':
  *         description: List of clubs
  */
-router.get("/", clubController.getAllClubs);
+router.get(
+    "/",
+    authenticate,
+    isAuthorized({ hasRole: ["student", "organizer", "admin"] }),
+    clubController.getAllClubs
+);
 
 /**
  * @openapi
@@ -35,7 +42,13 @@ router.get("/", clubController.getAllClubs);
  *       '400':
  *         description: Validation error
  */
-router.post("/", validateRequest(clubSchemas.create), clubController.createClub);
+router.post(
+    "/",
+    authenticate,
+    isAuthorized({ hasRole: ["organizer", "admin"] }),
+    validateRequest(clubSchemas.create),
+    clubController.createClub
+);
 
 /**
  * @openapi
@@ -55,7 +68,13 @@ router.post("/", validateRequest(clubSchemas.create), clubController.createClub)
  *       '404':
  *         description: Club not found
  */
-router.get("/:id", validateRequest(clubSchemas.getById), clubController.getClubById);
+router.get(
+    "/:id",
+    authenticate,
+    isAuthorized({ hasRole: ["student", "organizer", "admin"] }),
+    validateRequest(clubSchemas.getById),
+    clubController.getClubById
+);
 
 /**
  * @openapi
@@ -83,7 +102,13 @@ router.get("/:id", validateRequest(clubSchemas.getById), clubController.getClubB
  *       '404':
  *         description: Club not found
  */
-router.put("/:id", validateRequest(clubSchemas.update), clubController.updateClub);
+router.put(
+    "/:id",
+    authenticate,
+    isAuthorized({ hasRole: ["organizer", "admin"] }),
+    validateRequest(clubSchemas.update),
+    clubController.updateClub
+);
 
 /**
  * @openapi
@@ -103,6 +128,12 @@ router.put("/:id", validateRequest(clubSchemas.update), clubController.updateClu
  *       '404':
  *         description: Club not found
  */
-router.delete("/:id", validateRequest(clubSchemas.delete), clubController.deleteClub);
+router.delete(
+    "/:id",
+    authenticate,
+    isAuthorized({ hasRole: ["admin"] }),
+    validateRequest(clubSchemas.delete),
+    clubController.deleteClub
+);
 
 export default router;

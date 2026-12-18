@@ -1,9 +1,17 @@
 import request, { Response } from "supertest";
 import app from "../src/app";
+import { auth } from "../config/firebaseConfig";
 import * as eventService from "../src/api/v1/services/eventService";
 import { ClubEvent } from "../src/api/v1/models/eventModel";
 
 jest.mock("../src/api/v1/services/eventService");
+
+const mockToken = (role: string): void => {
+    (auth.verifyIdToken as jest.Mock).mockResolvedValueOnce({
+        uid: "test-user",
+        role,
+    });
+};
 
 const sampleEvent: ClubEvent = {
     id: "event1",
@@ -21,10 +29,13 @@ const sampleEvent: ClubEvent = {
 describe("Event API routes", (): void => {
     it("should return all events on GET /api/v1/events", async (): Promise<void> => {
         // Arrange
+        mockToken("student");
         (eventService.getAllEvents as jest.Mock).mockResolvedValue([sampleEvent]);
 
         // Act
-        const response: Response = await request(app).get("/api/v1/events");
+        const response: Response = await request(app)
+            .get("/api/v1/events")
+            .set("Authorization", "Bearer valid-token");
 
         // Assert
         expect(response.status).toBe(200);
@@ -34,11 +45,13 @@ describe("Event API routes", (): void => {
 
     it("should create an event on POST /api/v1/events", async (): Promise<void> => {
         // Arrange
+        mockToken("organizer");
         (eventService.createEvent as jest.Mock).mockResolvedValue(sampleEvent);
 
         // Act
         const response: Response = await request(app)
             .post("/api/v1/events")
+            .set("Authorization", "Bearer valid-token")
             .send({
                 clubId: "club1",
                 title: "Chess Tournament",
@@ -55,10 +68,12 @@ describe("Event API routes", (): void => {
 
     it("should return 400 when event payload is invalid", async (): Promise<void> => {
         // Arrange
+        mockToken("organizer");
 
         // Act
         const response: Response = await request(app)
             .post("/api/v1/events")
+            .set("Authorization", "Bearer valid-token")
             .send({ title: "No" });
 
         // Assert
@@ -68,12 +83,13 @@ describe("Event API routes", (): void => {
 
     it("should return a single event on GET /api/v1/events/:id", async (): Promise<void> => {
         // Arrange
+        mockToken("student");
         (eventService.getEventById as jest.Mock).mockResolvedValue(sampleEvent);
 
         // Act
-        const response: Response = await request(app).get(
-            "/api/v1/events/event1"
-        );
+        const response: Response = await request(app)
+            .get("/api/v1/events/event1")
+            .set("Authorization", "Bearer valid-token");
 
         // Assert
         expect(response.status).toBe(200);
@@ -82,12 +98,13 @@ describe("Event API routes", (): void => {
 
     it("should return 404 when event is not found", async (): Promise<void> => {
         // Arrange
+        mockToken("student");
         (eventService.getEventById as jest.Mock).mockResolvedValue(null);
 
         // Act
-        const response: Response = await request(app).get(
-            "/api/v1/events/missing"
-        );
+        const response: Response = await request(app)
+            .get("/api/v1/events/missing")
+            .set("Authorization", "Bearer valid-token");
 
         // Assert
         expect(response.status).toBe(404);
@@ -96,6 +113,7 @@ describe("Event API routes", (): void => {
 
     it("should update an event on PUT /api/v1/events/:id", async (): Promise<void> => {
         // Arrange
+        mockToken("organizer");
         (eventService.updateEvent as jest.Mock).mockResolvedValue({
             ...sampleEvent,
             title: "Updated Tournament",
@@ -104,6 +122,7 @@ describe("Event API routes", (): void => {
         // Act
         const response: Response = await request(app)
             .put("/api/v1/events/event1")
+            .set("Authorization", "Bearer valid-token")
             .send({ title: "Updated Tournament" });
 
         // Assert
@@ -113,12 +132,13 @@ describe("Event API routes", (): void => {
 
     it("should delete an event on DELETE /api/v1/events/:id", async (): Promise<void> => {
         // Arrange
+        mockToken("organizer");
         (eventService.deleteEvent as jest.Mock).mockResolvedValue(true);
 
         // Act
-        const response: Response = await request(app).delete(
-            "/api/v1/events/event1"
-        );
+        const response: Response = await request(app)
+            .delete("/api/v1/events/event1")
+            .set("Authorization", "Bearer valid-token");
 
         // Assert
         expect(response.status).toBe(200);
