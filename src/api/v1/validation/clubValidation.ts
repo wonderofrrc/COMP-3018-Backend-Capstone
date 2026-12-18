@@ -1,5 +1,67 @@
 import Joi from "joi";
 
+/**
+ * @openapi
+ * components:
+ *   schemas:
+ *     Club:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: string
+ *           example: "club1"
+ *         name:
+ *           type: string
+ *           example: "Chess Club"
+ *         description:
+ *           type: string
+ *           example: "Weekly campus chess matches"
+ *         category:
+ *           type: string
+ *           enum: [academic, sports, arts, technology, social, other]
+ *         meetingLocation:
+ *           type: string
+ *           example: "Room 201"
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *     ClubInput:
+ *       type: object
+ *       required: [name, description, category]
+ *       properties:
+ *         name:
+ *           type: string
+ *           minLength: 3
+ *           maxLength: 100
+ *         description:
+ *           type: string
+ *           maxLength: 500
+ *         category:
+ *           type: string
+ *           enum: [academic, sports, arts, technology, social, other]
+ *         meetingLocation:
+ *           type: string
+ *     ErrorResponse:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *           example: false
+ *         error:
+ *           type: object
+ *           properties:
+ *             message:
+ *               type: string
+ *             code:
+ *               type: string
+ *         timestamp:
+ *           type: string
+ *           format: date-time
+ */
+
 const validCategories: string[] = [
     "academic",
     "sports",

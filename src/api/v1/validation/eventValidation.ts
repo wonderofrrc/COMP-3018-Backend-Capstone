@@ -1,5 +1,68 @@
 import Joi from "joi";
 
+/**
+ * @openapi
+ * components:
+ *   schemas:
+ *     Event:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: string
+ *           example: "event1"
+ *         clubId:
+ *           type: string
+ *           example: "club1"
+ *         title:
+ *           type: string
+ *           example: "Chess Tournament"
+ *         description:
+ *           type: string
+ *         date:
+ *           type: string
+ *           format: date-time
+ *         location:
+ *           type: string
+ *           example: "Student Hall"
+ *         capacity:
+ *           type: integer
+ *           example: 50
+ *         status:
+ *           type: string
+ *           enum: [scheduled, cancelled, completed]
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *     EventInput:
+ *       type: object
+ *       required: [clubId, title, description, date, location, capacity]
+ *       properties:
+ *         clubId:
+ *           type: string
+ *         title:
+ *           type: string
+ *           minLength: 3
+ *           maxLength: 100
+ *         description:
+ *           type: string
+ *           maxLength: 500
+ *         date:
+ *           type: string
+ *           format: date-time
+ *         location:
+ *           type: string
+ *         capacity:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 1000
+ *         status:
+ *           type: string
+ *           enum: [scheduled, cancelled, completed]
+ */
+
 const validStatuses: string[] = ["scheduled", "cancelled", "completed"];
 
 export const eventSchemas = {

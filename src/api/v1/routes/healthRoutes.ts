@@ -11,10 +11,14 @@ interface HealthCheckResponse {
 }
 
 /**
- * Returns the current health status of the API server.
- * @param _req - Express request object
- * @param res - Express response object
- * @returns void
+ * @openapi
+ * /health:
+ *   get:
+ *     summary: Health check
+ *     tags: [Health]
+ *     responses:
+ *       '200':
+ *         description: Server is healthy
  */
 healthRouter.get("/health", (_req: Request, res: Response): void => {
     const healthData: HealthCheckResponse = {
