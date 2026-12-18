@@ -1,3 +1,7 @@
+import dotenv from "dotenv";
+
+dotenv.config();
+
 import express, { Express } from "express";
 import healthRouter from "./api/v1/routes/healthRoutes";
 
