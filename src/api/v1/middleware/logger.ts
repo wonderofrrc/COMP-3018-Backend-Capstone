@@ -1,7 +1,7 @@
 import morgan, { StreamOptions } from "morgan";
 import fs from "fs";
 import path from "path";
-import { Request, Response } from "express";
+import { Request, Response, RequestHandler } from "express";
 
 const logsDir: string = path.join(__dirname, "../../../../logs");
 
@@ -30,13 +30,15 @@ const errorLogStream: StreamOptions = {
     },
 };
 
-const accessLogger = morgan("combined", { stream: accessLogStream });
+const accessLogger: RequestHandler = morgan("combined", {
+    stream: accessLogStream,
+});
 
-const errorLogger = morgan("combined", {
+const errorLogger: RequestHandler = morgan("combined", {
     stream: errorLogStream,
     skip: (_req: Request, res: Response): boolean => res.statusCode < 400,
 });
 
-const consoleLogger = morgan("dev");
+const consoleLogger: RequestHandler = morgan("dev");
 
 export { accessLogger, errorLogger, consoleLogger };

@@ -71,7 +71,14 @@ const validCategories: string[] = [
     "other",
 ];
 
-export const clubSchemas = {
+export const clubSchemas: Record<
+    "list" | "create" | "getById" | "update" | "delete",
+    {
+        body?: Joi.ObjectSchema;
+        params?: Joi.ObjectSchema;
+        query?: Joi.ObjectSchema;
+    }
+> = {
     list: {
         query: Joi.object({
             category: Joi.string().valid(...validCategories),
