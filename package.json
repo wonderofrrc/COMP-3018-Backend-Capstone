@@ -6,7 +6,8 @@
     "start": "ts-node src/server.ts",
     "build": "tsc",
     "test": "jest",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "generate-docs": "ts-node scripts/generate-openapi.ts && npx --yes @redocly/cli build-docs openapi.json --output docs/index.html"
   },
   "repository": {
     "type": "git",
