@@ -7,19 +7,23 @@ import { AppError } from "../errors/errors";
 
 /**
  * Handles GET /api/v1/memberships.
- * @param _req - Express request object
+ * @param req - Express request object
  * @param res - Express response object
  * @param next - Express next function
  * @returns Promise resolving to void
  */
 export const getAllMemberships = async (
-    _req: Request,
+    req: Request,
     res: Response,
     next: NextFunction
 ): Promise<void> => {
     try {
+        const options: membershipService.MembershipQueryOptions = {
+            clubId: req.query.clubId as string | undefined,
+            status: req.query.status as string | undefined,
+        };
         const memberships: Membership[] =
-            await membershipService.getAllMemberships();
+            await membershipService.getAllMemberships(options);
         res.status(HTTP_STATUS.OK).json(
             successResponse(memberships, "Memberships retrieved")
         );

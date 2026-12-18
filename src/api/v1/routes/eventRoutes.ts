@@ -21,6 +21,7 @@ router.get(
     "/",
     authenticate,
     isAuthorized({ hasRole: ["student", "organizer", "admin"] }),
+    validateRequest(eventSchemas.list),
     eventController.getAllEvents
 );
 

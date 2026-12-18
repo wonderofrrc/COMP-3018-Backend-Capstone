@@ -21,6 +21,7 @@ router.get(
     "/",
     authenticate,
     isAuthorized({ hasRole: ["organizer", "admin"] }),
+    validateRequest(membershipSchemas.list),
     membershipController.getAllMemberships
 );
 

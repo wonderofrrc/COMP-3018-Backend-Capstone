@@ -136,4 +136,42 @@ describe("membershipService", (): void => {
         // Assert
         expect(deleted).toBe(true);
     });
+
+    it("should filter memberships by clubId and status", async (): Promise<void> => {
+        // Arrange
+        const mockSnapshot: { docs: Array<{ id: string; data: () => object }> } = {
+            docs: [
+                {
+                    id: "m1",
+                    data: (): object => ({
+                        clubId: "club1",
+                        userId: "u1",
+                        status: "active",
+                    }),
+                },
+                {
+                    id: "m2",
+                    data: (): object => ({
+                        clubId: "club1",
+                        userId: "u2",
+                        status: "pending",
+                    }),
+                },
+            ],
+        };
+        (firestoreRepository.getDocuments as jest.Mock).mockResolvedValue(
+            mockSnapshot
+        );
+
+        // Act
+        const memberships: Membership[] =
+            await membershipService.getAllMemberships({
+                clubId: "club1",
+                status: "active",
+            });
+
+        // Assert
+        expect(memberships).toHaveLength(1);
+        expect(memberships[0].id).toBe("m1");
+    });
 });

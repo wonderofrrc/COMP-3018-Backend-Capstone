@@ -59,15 +59,56 @@ const mapEvent = (id: string, data: DocumentData): ClubEvent => {
     };
 };
 
+export interface EventQueryOptions {
+    clubId?: string;
+    status?: string;
+    sortBy?: "title" | "date" | "capacity";
+    order?: "asc" | "desc";
+}
+
 /**
- * Retrieves all events from Firestore.
+ * Retrieves all events from Firestore with optional filtering and sorting.
+ * @param options - Optional filter and sort parameters
  * @returns Array of ClubEvent objects
  */
-export const getAllEvents = async (): Promise<ClubEvent[]> => {
+export const getAllEvents = async (
+    options?: EventQueryOptions
+): Promise<ClubEvent[]> => {
     const snapshot: QuerySnapshot = await getDocuments(COLLECTION);
-    return snapshot.docs.map(
+    let events: ClubEvent[] = snapshot.docs.map(
         (doc: QueryDocumentSnapshot): ClubEvent => mapEvent(doc.id, doc.data())
     );
+
+    if (options?.clubId) {
+        events = events.filter(
+            (event: ClubEvent): boolean => event.clubId === options.clubId
+        );
+    }
+
+    if (options?.status) {
+        events = events.filter(
+            (event: ClubEvent): boolean => event.status === options.status
+        );
+    }
+
+    if (options?.sortBy) {
+        const direction: number = options.order === "desc" ? -1 : 1;
+        const field: "title" | "date" | "capacity" = options.sortBy;
+        events.sort((a: ClubEvent, b: ClubEvent): number => {
+            if (field === "title") {
+                return a.title.localeCompare(b.title) * direction;
+            }
+            if (field === "capacity") {
+                return (a.capacity - b.capacity) * direction;
+            }
+            return (
+                (new Date(a.date).getTime() - new Date(b.date).getTime()) *
+                direction
+            );
+        });
+    }
+
+    return events;
 };
 
 /**

@@ -151,4 +151,64 @@ describe("eventService", (): void => {
         // Assert
         expect(deleted).toBe(false);
     });
+
+    it("should filter events by clubId and status and sort by capacity", async (): Promise<void> => {
+        // Arrange
+        const mockSnapshot: { docs: Array<{ id: string; data: () => object }> } = {
+            docs: [
+                {
+                    id: "e1",
+                    data: (): object => ({
+                        clubId: "club1",
+                        title: "Small Talk",
+                        description: "Talk",
+                        date: new Date("2027-06-01T10:00:00.000Z"),
+                        location: "Room 1",
+                        capacity: 20,
+                        status: "scheduled",
+                    }),
+                },
+                {
+                    id: "e2",
+                    data: (): object => ({
+                        clubId: "club1",
+                        title: "Big Expo",
+                        description: "Expo",
+                        date: new Date("2027-07-01T10:00:00.000Z"),
+                        location: "Hall",
+                        capacity: 100,
+                        status: "scheduled",
+                    }),
+                },
+                {
+                    id: "e3",
+                    data: (): object => ({
+                        clubId: "club2",
+                        title: "Other Event",
+                        description: "Other",
+                        date: new Date("2027-08-01T10:00:00.000Z"),
+                        location: "Room 2",
+                        capacity: 50,
+                        status: "cancelled",
+                    }),
+                },
+            ],
+        };
+        (firestoreRepository.getDocuments as jest.Mock).mockResolvedValue(
+            mockSnapshot
+        );
+
+        // Act
+        const events: ClubEvent[] = await eventService.getAllEvents({
+            clubId: "club1",
+            status: "scheduled",
+            sortBy: "capacity",
+            order: "desc",
+        });
+
+        // Assert
+        expect(events).toHaveLength(2);
+        expect(events[0].id).toBe("e2");
+        expect(events[1].id).toBe("e1");
+    });
 });

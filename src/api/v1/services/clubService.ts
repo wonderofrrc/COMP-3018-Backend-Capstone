@@ -47,15 +47,40 @@ const mapClub = (id: string, data: DocumentData): Club => {
     };
 };
 
+export interface ClubQueryOptions {
+    category?: string;
+    sortBy?: "name" | "category";
+    order?: "asc" | "desc";
+}
+
 /**
- * Retrieves all clubs from Firestore.
+ * Retrieves all clubs from Firestore with optional filtering and sorting.
+ * @param options - Optional filter and sort parameters
  * @returns Array of Club objects
  */
-export const getAllClubs = async (): Promise<Club[]> => {
+export const getAllClubs = async (
+    options?: ClubQueryOptions
+): Promise<Club[]> => {
     const snapshot: QuerySnapshot = await getDocuments(COLLECTION);
-    return snapshot.docs.map(
+    let clubs: Club[] = snapshot.docs.map(
         (doc: QueryDocumentSnapshot): Club => mapClub(doc.id, doc.data())
     );
+
+    if (options?.category) {
+        clubs = clubs.filter(
+            (club: Club): boolean => club.category === options.category
+        );
+    }
+
+    if (options?.sortBy) {
+        const direction: number = options.order === "desc" ? -1 : 1;
+        const field: "name" | "category" = options.sortBy;
+        clubs.sort((a: Club, b: Club): number =>
+            a[field].localeCompare(b[field]) * direction
+        );
+    }
+
+    return clubs;
 };
 
 /**

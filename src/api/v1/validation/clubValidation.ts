@@ -72,6 +72,14 @@ const validCategories: string[] = [
 ];
 
 export const clubSchemas = {
+    list: {
+        query: Joi.object({
+            category: Joi.string().valid(...validCategories),
+            sortBy: Joi.string().valid("name", "category"),
+            order: Joi.string().valid("asc", "desc"),
+        }),
+    },
+
     create: {
         body: Joi.object({
             name: Joi.string().min(3).max(100).required(),

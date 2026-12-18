@@ -41,6 +41,13 @@ import Joi from "joi";
 const validStatuses: string[] = ["pending", "active", "rejected"];
 
 export const membershipSchemas = {
+    list: {
+        query: Joi.object({
+            clubId: Joi.string(),
+            status: Joi.string().valid(...validStatuses),
+        }),
+    },
+
     create: {
         body: Joi.object({
             clubId: Joi.string().required(),

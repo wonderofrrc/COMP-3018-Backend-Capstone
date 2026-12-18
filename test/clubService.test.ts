@@ -113,4 +113,51 @@ describe("clubService", (): void => {
         // Assert
         expect(deleted).toBe(false);
     });
+
+    it("should filter and sort clubs by category and name", async (): Promise<void> => {
+        // Arrange
+        const mockSnapshot: { docs: Array<{ id: string; data: () => object }> } = {
+            docs: [
+                {
+                    id: "c1",
+                    data: (): object => ({
+                        name: "Tennis Club",
+                        description: "Tennis",
+                        category: "sports",
+                    }),
+                },
+                {
+                    id: "c2",
+                    data: (): object => ({
+                        name: "Basketball Club",
+                        description: "Basketball",
+                        category: "sports",
+                    }),
+                },
+                {
+                    id: "c3",
+                    data: (): object => ({
+                        name: "Art Club",
+                        description: "Art",
+                        category: "arts",
+                    }),
+                },
+            ],
+        };
+        (firestoreRepository.getDocuments as jest.Mock).mockResolvedValue(
+            mockSnapshot
+        );
+
+        // Act
+        const clubs: Club[] = await clubService.getAllClubs({
+            category: "sports",
+            sortBy: "name",
+            order: "asc",
+        });
+
+        // Assert
+        expect(clubs).toHaveLength(2);
+        expect(clubs[0].name).toBe("Basketball Club");
+        expect(clubs[1].name).toBe("Tennis Club");
+    });
 });
