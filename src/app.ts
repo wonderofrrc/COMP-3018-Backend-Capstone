@@ -13,6 +13,7 @@ import {
     consoleLogger,
 } from "./api/v1/middleware/logger";
 import errorHandler from "./api/v1/middleware/errorHandler";
+import { apiLimiter } from "./api/v1/middleware/rateLimiter";
 import healthRouter from "./api/v1/routes/healthRoutes";
 import clubRouter from "./api/v1/routes/clubRoutes";
 import eventRouter from "./api/v1/routes/eventRoutes";
@@ -31,6 +32,7 @@ if (process.env.NODE_ENV === "production") {
 }
 
 app.use(express.json());
+app.use("/api/v1", apiLimiter);
 app.use("/api/v1", healthRouter);
 app.use("/api/v1/clubs", clubRouter);
 app.use("/api/v1/events", eventRouter);
