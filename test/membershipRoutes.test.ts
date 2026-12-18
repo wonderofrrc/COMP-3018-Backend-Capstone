@@ -3,6 +3,7 @@ import app from "../src/app";
 import { auth } from "../config/firebaseConfig";
 import * as membershipService from "../src/api/v1/services/membershipService";
 import { Membership } from "../src/api/v1/models/membershipModel";
+import { ServiceError } from "../src/api/v1/errors/errors";
 
 jest.mock("../src/api/v1/services/membershipService");
 
@@ -145,5 +146,58 @@ describe("Membership API routes", (): void => {
         // Assert
         expect(response.status).toBe(200);
         expect(response.body.message).toBe("Membership deleted");
+    });
+
+    it("should return 403 when a student lists all memberships", async (): Promise<void> => {
+        // Arrange
+        mockToken("student");
+
+        // Act
+        const response: Response = await request(app)
+            .get("/api/v1/memberships")
+            .set("Authorization", "Bearer valid-token");
+
+        // Assert
+        expect(response.status).toBe(403);
+        expect(response.body.error.code).toBe("INSUFFICIENT_ROLE");
+    });
+
+    it("should return 409 when creating a duplicate membership", async (): Promise<void> => {
+        // Arrange
+        mockToken("student");
+        (membershipService.createMembership as jest.Mock).mockRejectedValueOnce(
+            new ServiceError("Membership already exists", "DUPLICATE_MEMBERSHIP", 409)
+        );
+
+        // Act
+        const response: Response = await request(app)
+            .post("/api/v1/memberships")
+            .set("Authorization", "Bearer valid-token")
+            .send({ clubId: "club1", userId: "user1" });
+
+        // Assert
+        expect(response.status).toBe(409);
+        expect(response.body.error.code).toBe("DUPLICATE_MEMBERSHIP");
+    });
+
+    it("should return 404 when updating or deleting a missing membership", async (): Promise<void> => {
+        // Arrange
+        mockToken("organizer");
+        (membershipService.updateMembership as jest.Mock).mockResolvedValueOnce(null);
+        mockToken("admin");
+        (membershipService.deleteMembership as jest.Mock).mockResolvedValueOnce(false);
+
+        // Act
+        const putRes: Response = await request(app)
+            .put("/api/v1/memberships/missing")
+            .set("Authorization", "Bearer valid-token")
+            .send({ status: "active" });
+        const deleteRes: Response = await request(app)
+            .delete("/api/v1/memberships/missing")
+            .set("Authorization", "Bearer valid-token");
+
+        // Assert
+        expect(putRes.status).toBe(404);
+        expect(deleteRes.status).toBe(404);
     });
 });

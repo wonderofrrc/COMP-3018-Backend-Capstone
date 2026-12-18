@@ -144,4 +144,61 @@ describe("Event API routes", (): void => {
         expect(response.status).toBe(200);
         expect(response.body.message).toBe("Event deleted");
     });
+
+    it("should return 403 when a student attempts to create an event", async (): Promise<void> => {
+        // Arrange
+        mockToken("student");
+
+        // Act
+        const response: Response = await request(app)
+            .post("/api/v1/events")
+            .set("Authorization", "Bearer valid-token")
+            .send({
+                clubId: "club1",
+                title: "Chess Tournament",
+                description: "Open campus chess tournament",
+                date: "2027-06-15T18:00:00.000Z",
+                location: "Student Hall",
+                capacity: 50,
+            });
+
+        // Assert
+        expect(response.status).toBe(403);
+        expect(response.body.error.code).toBe("INSUFFICIENT_ROLE");
+    });
+
+    it("should return 400 for an invalid query filter on GET /api/v1/events", async (): Promise<void> => {
+        // Arrange
+        mockToken("student");
+
+        // Act
+        const response: Response = await request(app)
+            .get("/api/v1/events?status=invalid")
+            .set("Authorization", "Bearer valid-token");
+
+        // Assert
+        expect(response.status).toBe(400);
+        expect(response.body.error.code).toBe("VALIDATION_ERROR");
+    });
+
+    it("should return 404 when updating or deleting a missing event", async (): Promise<void> => {
+        // Arrange
+        mockToken("organizer");
+        (eventService.updateEvent as jest.Mock).mockResolvedValueOnce(null);
+        mockToken("organizer");
+        (eventService.deleteEvent as jest.Mock).mockResolvedValueOnce(false);
+
+        // Act
+        const putRes: Response = await request(app)
+            .put("/api/v1/events/missing")
+            .set("Authorization", "Bearer valid-token")
+            .send({ title: "Updated Title" });
+        const deleteRes: Response = await request(app)
+            .delete("/api/v1/events/missing")
+            .set("Authorization", "Bearer valid-token");
+
+        // Assert
+        expect(putRes.status).toBe(404);
+        expect(deleteRes.status).toBe(404);
+    });
 });
