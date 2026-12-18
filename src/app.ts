@@ -3,11 +3,25 @@ import dotenv from "dotenv";
 dotenv.config();
 
 import express, { Express } from "express";
+import {
+    accessLogger,
+    errorLogger,
+    consoleLogger,
+} from "./api/v1/middleware/logger";
+import errorHandler from "./api/v1/middleware/errorHandler";
 import healthRouter from "./api/v1/routes/healthRoutes";
 
 const app: Express = express();
 
+if (process.env.NODE_ENV === "production") {
+    app.use(accessLogger);
+    app.use(errorLogger);
+} else {
+    app.use(consoleLogger);
+}
+
 app.use(express.json());
 app.use("/api/v1", healthRouter);
+app.use(errorHandler);
 
 export default app;
