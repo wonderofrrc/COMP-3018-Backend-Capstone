@@ -18,6 +18,8 @@ import healthRouter from "./api/v1/routes/healthRoutes";
 import clubRouter from "./api/v1/routes/clubRoutes";
 import eventRouter from "./api/v1/routes/eventRoutes";
 import membershipRouter from "./api/v1/routes/membershipRoutes";
+import userRouter from "./api/v1/routes/userRoutes";
+import adminRouter from "./api/v1/routes/adminRoutes";
 
 const app: Express = express();
 
@@ -37,6 +39,8 @@ app.use("/api/v1", healthRouter);
 app.use("/api/v1/clubs", clubRouter);
 app.use("/api/v1/events", eventRouter);
 app.use("/api/v1/memberships", membershipRouter);
+app.use("/api/v1/users", userRouter);
+app.use("/api/v1/admin", adminRouter);
 setupSwagger(app);
 app.use(errorHandler);
 

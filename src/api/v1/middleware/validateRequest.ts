@@ -1,10 +1,10 @@
 import { Request, Response, NextFunction } from "express";
-import { ObjectSchema } from "joi";
+import { ObjectSchema, ValidationResult } from "joi";
 import { MiddlewareFunction } from "../types/express";
 import { HTTP_STATUS } from "../../../constants/httpConstants";
 import { errorResponse } from "../models/responseModel";
 
-interface RequestSchemas {
+export interface RequestSchemas {
     body?: ObjectSchema;
     params?: ObjectSchema;
     query?: ObjectSchema;
@@ -20,28 +20,31 @@ export const validateRequest = (schemas: RequestSchemas): MiddlewareFunction => 
         const errors: string[] = [];
 
         if (schemas.body) {
-            const { error, value } = schemas.body.validate(req.body, {
+            const result: ValidationResult = schemas.body.validate(req.body, {
                 abortEarly: false,
                 stripUnknown: true,
             });
-            if (error) {
+            if (result.error) {
                 errors.push(
-                    ...error.details.map(
+                    ...result.error.details.map(
                         (detail: { message: string }): string => detail.message
                     )
                 );
             } else {
-                req.body = value;
+                req.body = result.value;
             }
         }
 
         if (schemas.params) {
-            const { error } = schemas.params.validate(req.params, {
-                abortEarly: false,
-            });
-            if (error) {
+            const result: ValidationResult = schemas.params.validate(
+                req.params,
+                {
+                    abortEarly: false,
+                }
+            );
+            if (result.error) {
                 errors.push(
-                    ...error.details.map(
+                    ...result.error.details.map(
                         (detail: { message: string }): string => detail.message
                     )
                 );
@@ -49,13 +52,13 @@ export const validateRequest = (schemas: RequestSchemas): MiddlewareFunction => 
         }
 
         if (schemas.query) {
-            const { error } = schemas.query.validate(req.query, {
+            const result: ValidationResult = schemas.query.validate(req.query, {
                 abortEarly: false,
                 stripUnknown: true,
             });
-            if (error) {
+            if (result.error) {
                 errors.push(
-                    ...error.details.map(
+                    ...result.error.details.map(
                         (detail: { message: string }): string => detail.message
                     )
                 );

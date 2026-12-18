@@ -7,18 +7,28 @@ import { AppError } from "../errors/errors";
 
 /**
  * Handles GET /api/v1/events.
- * @param _req - Express request object
+ * @param req - Express request object
  * @param res - Express response object
  * @param next - Express next function
  * @returns Promise resolving to void
  */
 export const getAllEvents = async (
-    _req: Request,
+    req: Request,
     res: Response,
     next: NextFunction
 ): Promise<void> => {
     try {
-        const events: ClubEvent[] = await eventService.getAllEvents();
+        const options: eventService.EventQueryOptions = {
+            clubId: req.query.clubId as string | undefined,
+            status: req.query.status as string | undefined,
+            sortBy: req.query.sortBy as
+                | "title"
+                | "date"
+                | "capacity"
+                | undefined,
+            order: req.query.order as "asc" | "desc" | undefined,
+        };
+        const events: ClubEvent[] = await eventService.getAllEvents(options);
         res.status(HTTP_STATUS.OK).json(
             successResponse(events, "Events retrieved")
         );

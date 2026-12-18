@@ -3,6 +3,8 @@ import errorHandler from "../src/api/v1/middleware/errorHandler";
 import {
     AuthenticationError,
     AuthorizationError,
+    RepositoryError,
+    ServiceError,
 } from "../src/api/v1/errors/errors";
 import { HTTP_STATUS } from "../src/constants/httpConstants";
 import { getErrorMessage, getErrorCode } from "../src/api/v1/utils/errorUtils";
@@ -128,6 +130,40 @@ describe("errorHandler middleware", (): void => {
             },
             timestamp: expect.any(String),
         });
+    });
+
+    it("should handle ServiceError and RepositoryError with their status codes", (): void => {
+        // Arrange
+        const serviceErr: ServiceError = new ServiceError(
+            "Conflict",
+            "DUPLICATE_ITEM",
+            HTTP_STATUS.CONFLICT
+        );
+        const repoErr: RepositoryError = new RepositoryError(
+            "DB failed",
+            "DB_ERROR"
+        );
+
+        // Act
+        errorHandler(
+            serviceErr,
+            mockRequest as Request,
+            mockResponse as Response,
+            nextFunction as NextFunction
+        );
+        errorHandler(
+            repoErr,
+            mockRequest as Request,
+            mockResponse as Response,
+            nextFunction as NextFunction
+        );
+
+        // Assert
+        expect(statusMock).toHaveBeenNthCalledWith(1, HTTP_STATUS.CONFLICT);
+        expect(statusMock).toHaveBeenNthCalledWith(
+            2,
+            HTTP_STATUS.INTERNAL_SERVER_ERROR
+        );
     });
 });
 
