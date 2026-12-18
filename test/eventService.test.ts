@@ -1,0 +1,93 @@
+import * as firestoreRepository from "../src/api/v1/repositories/firestoreRepository";
+import * as eventService from "../src/api/v1/services/eventService";
+import { ClubEvent } from "../src/api/v1/models/eventModel";
+
+jest.mock("../src/api/v1/repositories/firestoreRepository");
+
+describe("eventService", (): void => {
+    it("should return all events", async (): Promise<void> => {
+        // Arrange
+        const mockSnapshot: { docs: Array<{ id: string; data: () => object }> } = {
+            docs: [
+                {
+                    id: "event1",
+                    data: (): object => ({
+                        clubId: "club1",
+                        title: "Chess Tournament",
+                        description: "Open campus chess tournament",
+                        date: new Date("2027-06-15T18:00:00.000Z"),
+                        location: "Student Hall",
+                        capacity: 50,
+                        status: "scheduled",
+                    }),
+                },
+            ],
+        };
+        (firestoreRepository.getDocuments as jest.Mock).mockResolvedValue(
+            mockSnapshot
+        );
+
+        // Act
+        const events: ClubEvent[] = await eventService.getAllEvents();
+
+        // Assert
+        expect(events).toHaveLength(1);
+        expect(events[0].id).toBe("event1");
+        expect(events[0].title).toBe("Chess Tournament");
+    });
+
+    it("should create an event", async (): Promise<void> => {
+        // Arrange
+        (firestoreRepository.createDocument as jest.Mock).mockResolvedValue(
+            "event2"
+        );
+
+        // Act
+        const event: ClubEvent = await eventService.createEvent({
+            clubId: "club1",
+            title: "Coding Workshop",
+            description: "Intro to TypeScript",
+            date: new Date("2027-07-01T14:00:00.000Z"),
+            location: "Lab 105",
+            capacity: 30,
+            status: "scheduled",
+        });
+
+        // Assert
+        expect(event.id).toBe("event2");
+        expect(event.title).toBe("Coding Workshop");
+    });
+
+    it("should return null when updating a missing event", async (): Promise<void> => {
+        // Arrange
+        (firestoreRepository.getDocumentById as jest.Mock).mockResolvedValue(
+            null
+        );
+
+        // Act
+        const updated: ClubEvent | null = await eventService.updateEvent(
+            "missing",
+            { title: "Updated Title" }
+        );
+
+        // Assert
+        expect(updated).toBeNull();
+    });
+
+    it("should delete an existing event", async (): Promise<void> => {
+        // Arrange
+        (firestoreRepository.getDocumentById as jest.Mock).mockResolvedValue({
+            id: "event1",
+            exists: true,
+        });
+        (firestoreRepository.deleteDocument as jest.Mock).mockResolvedValue(
+            undefined
+        );
+
+        // Act
+        const deleted: boolean = await eventService.deleteEvent("event1");
+
+        // Assert
+        expect(deleted).toBe(true);
+    });
+});
