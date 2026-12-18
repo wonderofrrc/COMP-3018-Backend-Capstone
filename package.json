@@ -20,7 +20,9 @@
   "homepage": "https://github.com/wonderofrrc/COMP-3018-Backend-Capstone#readme",
   "description": "COMP-3018 Capstone Project - Campus Clubs API",
   "dependencies": {
-    "express": "^5.3.0"
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "firebase-admin": "^14.7.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
