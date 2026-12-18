@@ -20,13 +20,16 @@
   "homepage": "https://github.com/wonderofrrc/COMP-3018-Backend-Capstone#readme",
   "description": "COMP-3018 Capstone Project - Campus Clubs API",
   "dependencies": {
+    "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "firebase-admin": "^14.7.0",
+    "helmet": "^9.0.0",
     "joi": "^18.3.2",
     "morgan": "^1.12.1"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
     "@types/joi": "^17.2.2",

@@ -3,6 +3,9 @@ import dotenv from "dotenv";
 dotenv.config();
 
 import express, { Express } from "express";
+import cors from "cors";
+import { getHelmetConfig } from "../config/helmetConfig";
+import { getCorsOptions } from "../config/corsConfig";
 import {
     accessLogger,
     errorLogger,
@@ -15,6 +18,9 @@ import eventRouter from "./api/v1/routes/eventRoutes";
 import membershipRouter from "./api/v1/routes/membershipRoutes";
 
 const app: Express = express();
+
+app.use(getHelmetConfig());
+app.use(cors(getCorsOptions()));
 
 if (process.env.NODE_ENV === "production") {
     app.use(accessLogger);
