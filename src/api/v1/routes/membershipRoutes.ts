@@ -1,6 +1,7 @@
 import express, { Router } from "express";
 import authenticate from "../middleware/authenticate";
 import isAuthorized from "../middleware/authorize";
+import { writeLimiter } from "../middleware/rateLimiter";
 import { validateRequest } from "../middleware/validateRequest";
 import { membershipSchemas } from "../validation/membershipValidation";
 import * as membershipController from "../controllers/membershipController";
@@ -45,6 +46,7 @@ router.get(
  */
 router.post(
     "/",
+    writeLimiter,
     authenticate,
     isAuthorized({ hasRole: ["student", "organizer", "admin"] }),
     validateRequest(membershipSchemas.create),
@@ -110,6 +112,7 @@ router.get(
  */
 router.put(
     "/:id",
+    writeLimiter,
     authenticate,
     isAuthorized({ hasRole: ["organizer", "admin"] }),
     validateRequest(membershipSchemas.update),
@@ -136,6 +139,7 @@ router.put(
  */
 router.delete(
     "/:id",
+    writeLimiter,
     authenticate,
     isAuthorized({ hasRole: ["admin"] }),
     validateRequest(membershipSchemas.delete),

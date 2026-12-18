@@ -1,6 +1,7 @@
 import express, { Router } from "express";
 import authenticate from "../middleware/authenticate";
 import isAuthorized from "../middleware/authorize";
+import { writeLimiter } from "../middleware/rateLimiter";
 import { validateRequest } from "../middleware/validateRequest";
 import { eventSchemas } from "../validation/eventValidation";
 import * as eventController from "../controllers/eventController";
@@ -45,6 +46,7 @@ router.get(
  */
 router.post(
     "/",
+    writeLimiter,
     authenticate,
     isAuthorized({ hasRole: ["organizer", "admin"] }),
     validateRequest(eventSchemas.create),
@@ -105,6 +107,7 @@ router.get(
  */
 router.put(
     "/:id",
+    writeLimiter,
     authenticate,
     isAuthorized({ hasRole: ["organizer", "admin"] }),
     validateRequest(eventSchemas.update),
@@ -131,6 +134,7 @@ router.put(
  */
 router.delete(
     "/:id",
+    writeLimiter,
     authenticate,
     isAuthorized({ hasRole: ["organizer", "admin"] }),
     validateRequest(eventSchemas.delete),
