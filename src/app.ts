@@ -11,6 +11,7 @@ import {
 import errorHandler from "./api/v1/middleware/errorHandler";
 import healthRouter from "./api/v1/routes/healthRoutes";
 import clubRouter from "./api/v1/routes/clubRoutes";
+import eventRouter from "./api/v1/routes/eventRoutes";
 
 const app: Express = express();
 
@@ -24,6 +25,7 @@ if (process.env.NODE_ENV === "production") {
 app.use(express.json());
 app.use("/api/v1", healthRouter);
 app.use("/api/v1/clubs", clubRouter);
+app.use("/api/v1/events", eventRouter);
 app.use(errorHandler);
 
 export default app;
