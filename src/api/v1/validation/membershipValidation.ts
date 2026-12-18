@@ -1,5 +1,43 @@
 import Joi from "joi";
 
+/**
+ * @openapi
+ * components:
+ *   schemas:
+ *     Membership:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: string
+ *           example: "mem1"
+ *         clubId:
+ *           type: string
+ *           example: "club1"
+ *         userId:
+ *           type: string
+ *           example: "user1"
+ *         status:
+ *           type: string
+ *           enum: [pending, active, rejected]
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *     MembershipInput:
+ *       type: object
+ *       required: [clubId, userId]
+ *       properties:
+ *         clubId:
+ *           type: string
+ *         userId:
+ *           type: string
+ *         status:
+ *           type: string
+ *           enum: [pending, active, rejected]
+ */
+
 const validStatuses: string[] = ["pending", "active", "rejected"];
 
 export const membershipSchemas = {

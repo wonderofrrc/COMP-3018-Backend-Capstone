@@ -6,6 +6,7 @@ import express, { Express } from "express";
 import cors from "cors";
 import { getHelmetConfig } from "../config/helmetConfig";
 import { getCorsOptions } from "../config/corsConfig";
+import setupSwagger from "../config/swagger";
 import {
     accessLogger,
     errorLogger,
@@ -34,6 +35,7 @@ app.use("/api/v1", healthRouter);
 app.use("/api/v1/clubs", clubRouter);
 app.use("/api/v1/events", eventRouter);
 app.use("/api/v1/memberships", membershipRouter);
+setupSwagger(app);
 app.use(errorHandler);
 
 export default app;
